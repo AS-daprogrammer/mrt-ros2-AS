@@ -25,6 +25,7 @@ setup(
     entry_points={
         'console_scripts': [
           'batterynode = rover_basics.batterynode:main',
+          'set_mode = rover_basics.modenode:main',
         ],
     },
 )
