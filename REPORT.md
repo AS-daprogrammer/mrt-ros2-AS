@@ -48,3 +48,44 @@ Task 2 rqt graph-
 
 rover driving video - https://drive.google.com/drive/folders/1LS_bjrsLjT2MQ_Lg_bL95F-hM0Xmh9FC
 
+
+```
+Q1)
+[teleop node] --(topic: /cmd_vel, type:geometry_msgs/msg/Twist )--> [ ros_gz_bridge ] --(gz topic: /cmd_vel type: gz.msgs.Twist)-->[ diff drive plugin ] --> wheels spin
+
+Q2)diffdrive.listens to /cmd_vel
+
+Q3)
+    bridge = Node(
+        package='ros_gz_bridge',
+        executable='parameter_bridge',
+        arguments=[
+            '/cmd_vel@geometry_msgs/msg/Twist]gz.msgs.Twist',
+            '/odom@nav_msgs/msg/Odometry[gz.msgs.Odometry',
+            '/joint_states@sensor_msgs/msg/JointState[gz.msgs.Model',
+            '/clock@rosgraph_msgs/msg/Clock[gz.msgs.Clock',
+            '/tf@tf2_msgs/msg/TFMessage[gz.msgs.Pose_V'
+        ],
+        output='screen'
+    )
+    
+general format followed is-
+ros2 run ros_gz_bridge parameter_bridge /TOPIC@ROS_MSGxGZ_MSG
+where x is @ for bidirectional,[ for gazebo to ros,] for ros to gazebo
+
+ros and gazebo topics have the same name here
+
+cmd_vel takes from teleop node and gives it to diff drive plugin
+odom takes from gazebo and gives it to RViz
+joint states takes the wheel rotation values from gazebo and gives it to robot_state_publisher,which calculates the transform frames and uploads them to /tf 
+clock takes time from gazebo and gives it to all ros nodes(with use_sim_time True)
+tf takes transform frames from robot_state_publisher and gazebo and gives it to Rviz
+
+Q4)
+At startup robot_state_publisher publishes the urdf text into /robot_description topic which is used by RViz to render the rover. During runtime it also publishes tf frames into /tf that tell where every link's frame is relative to its parents.
+
+Q5)
+Gazebo publishes its internal clock time onto /clock. use_sim_time tells the node to use /clock instead of the computer time. this helps synchronize the two. or else the tf frames and odometry data coming from gazebo would seem to be in the past or future for ros2,or it might mess up internal velocity calculations in ros2 when gazebo lags due to heavy physics.
+
+```
+
