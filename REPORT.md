@@ -95,3 +95,9 @@ healthnode replies with success,but the executor thread gets stuck at call. it i
 C2:
 all tests were successful
 [Terminal screenshots folder](./media/terminalscreenshotsC2/)
+
+C3:
+we observe zero packet loss in all cases. this is because our command only modifies the lo network interface settings,but FastDDS uses shared computer memory transport instead.
+
+C4:
+

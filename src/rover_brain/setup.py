@@ -26,6 +26,8 @@ setup(
         'console_scripts': [
           'health_node = rover_brain.doublenode:main_health',
           'mode_server = rover_brain.doublenode:main_mode',
+          'counterpub = rover_brain.counterpubsub:counterpub',
+          'countersub = rover_brain.counterpubsub:countersub'
         ],
     },
 )
