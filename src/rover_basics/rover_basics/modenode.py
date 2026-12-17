@@ -1,50 +1,101 @@
+import time
 import rclpy
 from rclpy.node import Node
-
-from std_msgs.msg import String
+from std_msgs.msg import Float32, String
+from geometry_msgs.msg import Twist
 from rover_interfaces.srv import SetMode
+
 
 class ModeServer(Node):
 
     def __init__(self):
         super().__init__('mode_server')
-        self.publisher_ = self.create_publisher(String, 'mode', 10)
-        self.srv = self.create_service( SetMode, 'set_mode', self.set_mode_callback)
-        timer_period = 0.5  # seconds
-        self.timer = self.create_timer(timer_period, self.timer_callback)
-        self.i = 0
-        self.mode = 'Manual'
+        self.mode_pub = self.create_publisher(String, 'mode', 10)
+        self.cmd_pub = self.create_publisher(Twist, 'cmd_vel', 10)
+        self.srv = self.create_service(SetMode, 'set_mode', self.set_mode_callback)
+
+        self.timer = self.create_timer(0.5, self.timer_callback)
+        self.timer_two = self.create_timer(0.05, self.timer_callbacktwo)
+
+        self.mode = 'IDLE'
+        self.batterypercentage = None
+        self.start = time.time()
+
+        self.create_subscription(Float32, '/battery', self.battery_callback, 10)
+        self.create_subscription(Twist, '/cmd_vel', self.cmd_callback, 10)
 
     def timer_callback(self):
         msg = String()
         msg.data = self.mode
-        self.publisher_.publish(msg)
-        self.get_logger().info('Publishing: "%s"' % msg.data)
-        self.i += 1
+        self.mode_pub.publish(msg)
+
+    def timer_callbacktwo(self):
+        if time.time() - self.start > 0.5:
+            if self.mode == 'MANUAL':
+                self.mode = 'SAFE'
+                self.get_logger().warn('Manual cmd_vel timeout! Switching to SAFE and stopping.')
+                msg = Twist()
+                self.cmd_pub.publish(msg)
 
     def set_mode_callback(self, request, response):
-        self.mode= request.mode
-        self.get_logger().info('Turned mode to %s' % (request.mode))
-        response.success = True
-        response.message = f'Mode set to {self.mode}'
-        
+        if request.mode == 'SAFE':
+            self.mode = request.mode
+            response.success = True
+            response.message = f'Mode set to {self.mode}'
+            return response
 
+        if request.mode == 'AUTONOMOUS':
+            if self.mode in ('IDLE', 'MANUAL'):
+                self.mode = request.mode
+                response.success = True
+                response.message = f'Mode set to {self.mode}'
+            else:
+                response.success = False
+                response.message = f'Rejected, still {self.mode}'
+            return response
+
+        if request.mode == 'MANUAL':
+            if self.mode in ('IDLE', 'AUTONOMOUS'):
+                self.mode = request.mode
+                self.start = time.time()
+                response.success = True
+                response.message = f'Mode set to {self.mode}'
+            else:
+                response.success = False
+                response.message = f'Rejected, still {self.mode}'
+            return response
+
+        if request.mode == 'IDLE':
+            if self.batterypercentage is not None and self.batterypercentage > 15:
+                self.mode = request.mode
+                response.success = True
+                response.message = f'Mode set to {self.mode}'
+            else:
+                response.success = False
+                response.message = f'Rejected, still {self.mode}'
+            return response
+
+        response.success = False
+        response.message = f'Unknown mode: {request.mode}'
         return response
+
+    def battery_callback(self, msg):
+        self.batterypercentage = msg.data
+        if self.batterypercentage < 15:
+            self.mode = 'SAFE'
+
+    def cmd_callback(self, msg):
+        self.start = time.time()
 
 
 def main(args=None):
     rclpy.init(args=args)
-
     mode_server = ModeServer()
-
     rclpy.spin(mode_server)
-
-    # Destroy the node explicitly
-    # (optional - otherwise it will be done automatically
-    # when the garbage collector destroys the node object)
     mode_server.destroy_node()
     rclpy.shutdown()
 
 
 if __name__ == '__main__':
     main()
+

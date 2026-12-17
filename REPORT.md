@@ -91,3 +91,7 @@ Gazebo publishes its internal clock time onto /clock. use_sim_time tells the nod
 
 C1:
 healthnode replies with success,but the executor thread gets stuck at call. it is unable to read its "inbox" to see the success message(and there is no other executor thread to do it). to fix this we change cb_group to ReentrantCallbackGroup to allow for multiple executor threads and use a MultiThreadedExecutor() object instead of the default SingleThreadedExecutor() object in rclpy.spin(). 
+
+C2:
+all tests were successful
+[Terminal screenshots folder](./media/terminalscreenshotsC2/)
