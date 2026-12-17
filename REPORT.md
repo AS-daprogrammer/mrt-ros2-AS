@@ -100,4 +100,10 @@ C3:
 we observe zero packet loss in all cases. this is because our command only modifies the lo network interface settings,but FastDDS uses shared computer memory transport instead.
 
 C4:
+1)Changed qos policy of the nodes to BEST_EFFORT from default RELIABILITY(clue was a terminal warning after launch)
+2)use\_sim\_time = false(since nothing is publishing on /clock)(clue was seeing no data published on /health_status and looking at that launch file and seeing one random extra line for one of the nodes)
+3)added / in front of topic in publisher and subscriber initialization lines in speed\_limiter.(clue was seeing other topics as well under /rover namespace in ros2 topic list. speed\_limiter was listening to those,not to the actual health\_status and cmd_vel\_raw,as well as namespace="rover" in launch file.)
+
+
+C5:
 
