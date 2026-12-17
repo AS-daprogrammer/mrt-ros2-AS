@@ -104,6 +104,5 @@ C4:
 2)use\_sim\_time = false(since nothing is publishing on /clock)(clue was seeing no data published on /health_status and looking at that launch file and seeing one random extra line for one of the nodes)
 3)added / in front of topic in publisher and subscriber initialization lines in speed\_limiter.(clue was seeing other topics as well under /rover namespace in ros2 topic list. speed\_limiter was listening to those,not to the actual health\_status and cmd_vel\_raw,as well as namespace="rover" in launch file.)
 
-
 C5:
-
+A timer callback function keeps checking the angle between rover heading and target. if that angle is greater than 0.1 radians,it turns towards the target. if its not,it just moves forward. This callback happens at a high enough frequency that it doesnt overshoot,and keeps recorrecting its path. One issue that happened was i didnt account for skid factor in the physics simulation, by AI suggestion i adjusted the wheel separation in urdf to get it to work. Initially i used raw angle error,but if target and rover heading where in second and third quadrant,this would cause the rover to spin in the wrong direction(170-(-170)=340degrees,instead of actual delta angle of 20 degrees). By AI suggestion implemented arctan() method to wrap it to \[-pi,pi].

@@ -95,7 +95,7 @@
     <left_joint>BLwheeltobase</left_joint>
     <right_joint>TRwheeltobase</right_joint>
     <right_joint>BRwheeltobase</right_joint>
-    <wheel_separation>0.5</wheel_separation>
+    <wheel_separation>0.85</wheel_separation>
     <wheel_radius>0.1</wheel_radius>
     <odom_publish_frequency>20</odom_publish_frequency>
     <topic>/cmd_vel</topic>
